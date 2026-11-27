@@ -1,0 +1,8 @@
+{
+  "appId": "co.folio.universidad",
+  "appName": "Folio",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

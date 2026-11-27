@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vercel/
+supabase/.temp/
+.env*
+!.env.example
+*.keystore
+*.jks
+*.apk
+release/
+test-results/
+
+.vercel
+.env*

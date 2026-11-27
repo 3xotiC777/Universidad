@@ -1,0 +1,89 @@
+package co.folio.universidad;
+
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Rect;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
+import android.util.Base64;
+import androidx.core.content.FileProvider;
+import com.getcapacitor.*;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.*;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+import java.io.*;
+import java.net.*;
+import java.security.MessageDigest;
+import java.util.Locale;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+
+@CapacitorPlugin(name = "FolioDevice")
+public class FolioDevice extends Plugin {
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+
+    @PluginMethod public void recognize(PluginCall call) {
+        worker.execute(() -> {
+            try {
+                byte[] bytes = Base64.decode(call.getString("jpeg", ""), Base64.DEFAULT);
+                Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                if (bitmap == null) throw new IOException("Imagen inválida");
+                TextRecognizer reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+                reader.process(InputImage.fromBitmap(bitmap, 0)).addOnSuccessListener(result -> {
+                    JSArray lines = new JSArray();
+                    for (Text.TextBlock block : result.getTextBlocks()) for (Text.Line line : block.getLines()) {
+                        JSArray words = new JSArray();
+                        for (Text.Element e : line.getElements()) {
+                            Rect r = e.getBoundingBox();
+                            if (r != null) words.put(new JSObject().put("text", e.getText()).put("x0",r.left).put("x1",r.right).put("y0",r.top).put("y1",r.bottom));
+                        }
+                        lines.put(new JSObject().put("text", line.getText()).put("words",words));
+                    }
+                    call.resolve(new JSObject().put("lines", lines));
+                }).addOnFailureListener(error -> call.reject("No se pudo leer la imagen", error))
+                  .addOnCompleteListener(task -> { reader.close(); bitmap.recycle(); });
+            } catch (Exception e) { call.reject("No se pudo abrir la imagen", e); }
+        });
+    }
+
+    @PluginMethod public void installUpdate(PluginCall call) {
+        String tag = call.getString("tag", "");
+        String digest = call.getString("sha256", "");
+        if (!tag.matches("v[0-9]+\\.[0-9]+\\.[0-9]+") || !digest.matches("[0-9a-f]{64}")) {
+            call.reject("Versión inválida"); return;
+        }
+        if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
+            getActivity().startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:"+getContext().getPackageName())));
+            call.reject("Autoriza a Folio para instalar y vuelve a pulsar Actualizar."); return;
+        }
+        worker.execute(() -> {
+            try {
+                File directory = new File(getContext().getCacheDir(), "updates");
+                directory.mkdirs();
+                File apk = new File(directory, "Folio.apk");
+                URL url = new URL("https://github.com/3xotiC777/Universidad/releases/download/"+tag+"/Folio.apk");
+                URLConnection connection = url.openConnection();
+                connection.setConnectTimeout(15000); connection.setReadTimeout(60000);
+                MessageDigest hash = MessageDigest.getInstance("SHA-256");
+                try (InputStream in = connection.getInputStream(); OutputStream out = new FileOutputStream(apk)) {
+                    byte[] buffer = new byte[65536]; int count;
+                    while ((count=in.read(buffer)) != -1) { out.write(buffer,0,count); hash.update(buffer,0,count); }
+                }
+                StringBuilder actual = new StringBuilder();
+                for (byte b : hash.digest()) actual.append(String.format(Locale.ROOT,"%02x",b));
+                if (!actual.toString().equals(digest)) throw new IOException("La descarga no pasó la verificación.");
+                Uri uri = FileProvider.getUriForFile(getContext(),getContext().getPackageName()+".fileprovider",apk);
+                Intent intent = new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                getActivity().runOnUiThread(() -> {
+                    try { getActivity().startActivity(intent); call.resolve(); }
+                    catch (Exception e) { call.reject("Android no pudo abrir el instalador",e); }
+                });
+            } catch (Exception e) { call.reject("No se pudo descargar la actualización",e); }
+        });
+    }
+    @Override protected void handleOnDestroy() { worker.shutdown(); }
+}

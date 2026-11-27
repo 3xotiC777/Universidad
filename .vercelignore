@@ -1,0 +1,8 @@
+android/
+supabase/
+node_modules/
+release/
+tests/
+.git/
+.env*
+test-results/
