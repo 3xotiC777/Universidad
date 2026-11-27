@@ -15,7 +15,7 @@ export async function latestVersion() {
     asset = release.assets.find((a) => a.name === "Folio.apk");
   if (!asset?.digest?.startsWith("sha256:"))
     throw Error("No se pudo verificar la publicación.");
-  const info = native ? await App.getInfo() : { version: "1.0.1" };
+  const info = native ? await App.getInfo() : { version: "1.0.2" };
   const order = (v) => v.replace(/^v/, "").split(".").map(Number);
   const a = order(release.tag_name),
     b = order(info.version);

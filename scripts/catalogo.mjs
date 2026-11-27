@@ -9,29 +9,31 @@ url.search = new URLSearchParams({
 const res = await fetch(url);
 if (!res.ok) throw Error(await res.text());
 const records = await res.json();
-const names = [
-  "Otros programas",
-  "Ciencias agropecuarias",
-  "Artes y diseño",
-  "Educación",
-  "Ciencias de la salud",
-  "Ciencias sociales y humanas",
-  "Economía y administración",
-  "Ingeniería y arquitectura",
-  "Ciencias naturales",
-];
-const groups = Object.fromEntries(names.map((n) => [n, []]));
+const areas = {
+  0: "Otros programas",
+  1: "Ciencias agropecuarias",
+  2: "Artes y diseño",
+  3: "Educación",
+  4: "Ciencias de la salud",
+  5: "Ciencias sociales y humanas",
+  6: "Economía y administración",
+  8: "Ingeniería y arquitectura",
+  9: "Ciencias naturales",
+};
+const groups = Object.fromEntries(
+  Object.values(areas).map((area) => [area, []]),
+);
 const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const seen = new Set();
 const add = (area, name) => {
   if (name && !seen.has(fold(name))) {
     seen.add(fold(name));
-    groups[names[area] || names[0]].push(name);
+    groups[areas[area] || areas[0]].push(name);
   }
 };
 for (const [area, names] of [
   [
-    7,
+    8,
     [
       "Ingeniería de sistemas",
       "Ingeniería ambiental",
@@ -42,7 +44,7 @@ for (const [area, names] of [
     ],
   ],
   [
-    8,
+    9,
     [
       "Biología",
       "Matemáticas",
@@ -59,6 +61,7 @@ for (const [area, names] of [
   [1, ["Medicina veterinaria", "Agronomía"]],
 ])
   for (const name of names) add(area, name);
+records.sort((a, b) => Number(!Number(a.id_area)) - Number(!Number(b.id_area)));
 for (const row of records) {
   const name = row.programa_acad_mico
     ?.trim()
@@ -71,4 +74,6 @@ for (const items of Object.values(groups))
   items.sort((a, b) => a.localeCompare(b, "es"));
 await mkdir("src/data", { recursive: true });
 await writeFile("src/data/careers.json", JSON.stringify(groups));
-console.log(seen.size + " programas en " + names.length + " áreas.");
+console.log(
+  seen.size + " programas en " + Object.keys(areas).length + " áreas.",
+);

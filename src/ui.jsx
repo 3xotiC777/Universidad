@@ -1,6 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Atom,
+  Code2,
+  FlaskConical,
+  Microscope,
+  Scale,
+  Music2,
+  HeartPulse,
+  Sprout,
+  Calculator,
+  Landmark,
+  PencilRuler,
+  Brain,
+  Dna,
+  Cog,
+  Zap,
   BookOpen,
   Briefcase,
   Building2,
@@ -27,6 +41,29 @@ export const sectors = {
   "Ciencias agropecuarias": [Leaf, "#42672e"],
   "Otros programas": [Compass, "#564a82"],
 };
+const careerIcons = [
+  [/sistemas|software|informatica|computacion|datos/, Code2],
+  [/quimica|farmacia/, FlaskConical],
+  [/microbiologia|bacteriologia/, Microscope],
+  [/biologia|biotecnologia|genetica/, Dna],
+  [/derecho|jurisprudencia/, Scale],
+  [/musica/, Music2],
+  [/medicina|enfermeria|fisioterapia/, HeartPulse],
+  [/ambiental|agronom|forestal/, Sprout],
+  [/contaduria|matematica|estadistica/, Calculator],
+  [/economia|finanzas/, Landmark],
+  [/arquitectura|diseno/, PencilRuler],
+  [/psicologia/, Brain],
+  [/mecanica|mecatronica|industrial/, Cog],
+  [/electrica|electronica/, Zap],
+];
+export function careerTheme(sector, career) {
+  const [fallback, color] = sectors[sector] || sectors["Otros programas"];
+  const name = career.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const icon =
+    careerIcons.find(([pattern]) => pattern.test(name))?.[1] || fallback;
+  return [icon, color];
+}
 export function Brand() {
   return (
     <span className="brand">

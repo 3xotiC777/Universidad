@@ -54,7 +54,7 @@ import {
   ModuleRow,
   Notebook,
   Section,
-  sectors,
+  careerTheme,
   useAction,
 } from "./ui.jsx";
 import { Calendar, ClassRows, ScheduleForm } from "./schedule.jsx";
@@ -616,7 +616,7 @@ function Student({ user }) {
     );
   const { profile, modules } = state,
     active = modules.find((m) => m.id === selected),
-    [CareerIcon, color] = sectors[profile.sector] || sectors["Otros programas"];
+    [CareerIcon, color] = careerTheme(profile.sector, profile.career);
   const nav = active ? (active.kind === "thesis" ? "thesis" : "courses") : page;
   const list = modules.filter(
     (m) => m.kind === (page === "thesis" ? "thesis" : "course"),

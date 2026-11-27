@@ -181,14 +181,12 @@ function EntryForm({ kind, module, user, close, finish }) {
     await a.run(async () => {
       if (isGrade) {
         await data(
-          supa
-            .from("grades")
-            .insert({
-              module_id: module.id,
-              title: f.get("title").trim(),
-              score: Number(f.get("score")),
-              final: f.get("type") === "final",
-            }),
+          supa.from("grades").insert({
+            module_id: module.id,
+            title: f.get("title").trim(),
+            score: Number(f.get("score")),
+            final: f.get("type") === "final",
+          }),
         );
       } else {
         if (due && native) await allowNotifications().catch(() => {});
@@ -370,7 +368,7 @@ export function ModuleDetail({
       sections.includes(initialTab) ? initialTab : sections[0],
     ),
     [modal, setModal] = useState(""),
-    [limit, setLimit] = useState(25),
+    [page, setPage] = useState(0),
     [entries, setEntries] = useState([]),
     [loading, setLoading] = useState(true),
     [readError, setReadError] = useState(""),
@@ -397,7 +395,7 @@ export function ModuleDetail({
         .eq("kind", tab)
         .order("event_at", { ascending: false })
         .order("id")
-        .limit(limit + 1),
+        .range(page * 25, page * 25 + 25),
     )
       .then((r) => {
         if (active) setEntries(r);
@@ -411,7 +409,7 @@ export function ModuleDetail({
     return () => {
       active = false;
     };
-  }, [tab, module.id, limit, revision, retry]);
+  }, [tab, module.id, page, revision, retry]);
   async function finish() {
     setRetry((n) => n + 1);
     await reload();
@@ -467,7 +465,7 @@ export function ModuleDetail({
             className={tab === s ? "selected" : ""}
             onClick={() => {
               setTab(s);
-              setLimit(25);
+              setPage(0);
               setEntries([]);
             }}
           >
@@ -519,7 +517,7 @@ export function ModuleDetail({
         </>
       ) : entries.length ? (
         <>
-          {entries.slice(0, limit).map((r) => (
+          {entries.slice(0, 25).map((r) => (
             <article className="entry" key={r.id}>
               <div className="entry-top">
                 <small>
@@ -567,9 +565,9 @@ export function ModuleDetail({
               )}
             </article>
           ))}
-          {entries.length > limit && (
-            <button className="secondary" onClick={() => setLimit(limit + 25)}>
-              Ver más
+          {entries.length > 25 && (
+            <button className="secondary" onClick={() => setPage(page + 1)}>
+              Página siguiente
             </button>
           )}
         </>
@@ -579,6 +577,11 @@ export function ModuleDetail({
           action={"Añadir " + single[tab]}
           onClick={() => setModal("entry")}
         />
+      )}
+      {tab !== "grade" && page > 0 && (
+        <button className="text-btn" onClick={() => setPage(page - 1)}>
+          Página anterior
+        </button>
       )}
       {modal === "entry" && (
         <EntryForm
