@@ -15,7 +15,7 @@ export async function latestVersion() {
     asset = release.assets.find((a) => a.name === "Folio.apk");
   if (!asset?.digest?.startsWith("sha256:"))
     throw Error("No se pudo verificar la publicación.");
-  const info = native ? await App.getInfo() : { version: "1.0.2" };
+  const info = native ? await App.getInfo() : { version: "1.0.3" };
   const order = (v) => v.replace(/^v/, "").split(".").map(Number);
   const a = order(release.tag_name),
     b = order(info.version);
@@ -58,6 +58,7 @@ export function syncNotifications(state) {
     .catch(() => {})
     .then(async () => {
       const pending = (await LocalNotifications.getPending()).notifications;
+      if (!state) await LocalNotifications.removeAllDeliveredNotifications();
       const wanted = [];
       if (
         state &&
@@ -104,9 +105,10 @@ export function syncNotifications(state) {
         }
       }
       wanted.sort((a, b) => a.at - b.at);
+      const exact = wanted.length ? await exactAllowed() : false;
       const alerts = new Map();
       for (const e of wanted.slice(0, 450)) {
-        const signature = JSON.stringify([e.key, e.at, e.title, e.body]);
+        const signature = JSON.stringify([e.key, e.at, e.title, e.body, exact]);
         let id = 1;
         for (const c of signature)
           id = (Math.imul(id, 31) + c.charCodeAt(0)) >>> 0;

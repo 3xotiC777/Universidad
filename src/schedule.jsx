@@ -1,3 +1,4 @@
+import { ExactAlerts } from "./ExactAlerts.jsx";
 import React, { useEffect, useState } from "react";
 import {
   Bell,
@@ -204,6 +205,7 @@ export function ScheduleForm({ state, onClose, onSave }) {
             En Android puedes activar avisos 10 minutos antes de clase.
           </small>
         )}
+        {native && alerts && <ExactAlerts />}
         <ErrorBox text={a.error} />
         <button disabled={a.busy || reading} className="primary">
           {a.busy ? "Guardando…" : "Guardar horario"}
@@ -348,6 +350,7 @@ export function Calendar({ state, open, onAdd, reload }) {
             Se quitará este bloque semanal. La materia y sus apuntes seguirán
             disponibles.
           </p>
+
           <ErrorBox text={a.error} />
           <button
             className="primary"

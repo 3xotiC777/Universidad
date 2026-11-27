@@ -1,3 +1,4 @@
+import { ExactAlerts } from "./ExactAlerts.jsx";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -37,8 +38,6 @@ import {
 import {
   allowNotifications,
   download,
-  exactAllowed,
-  exactSettings,
   installUpdate,
   latestVersion,
   native,
@@ -313,16 +312,10 @@ function TermForm({ state, close, finish }) {
 }
 function Account({ state, user, reload, release, checkUpdate }) {
   const [modal, setModal] = useState(""),
-    [exact, setExact] = useState(true),
     [status, setStatus] = useState(""),
     a = useAction(),
     p = state.profile;
-  useEffect(() => {
-    if (native)
-      exactAllowed()
-        .then(setExact)
-        .catch(() => {});
-  }, []);
+
   return (
     <>
       <header className="page-head">
@@ -388,17 +381,12 @@ function Account({ state, user, reload, release, checkUpdate }) {
                         .eq("id", user.id),
                     );
                     await reload();
-                    setExact(await exactAllowed());
                   });
                 }}
               />
               Avisarme 10 min antes de clase
             </label>
-            {!exact && (
-              <button className="text-btn" onClick={() => a.run(exactSettings)}>
-                Permitir avisos a la hora exacta
-              </button>
-            )}
+            <ExactAlerts />
             <button
               className="secondary"
               disabled={a.busy}
