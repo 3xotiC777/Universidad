@@ -34,7 +34,7 @@ El catálogo local combina denominaciones de pregrado del Ministerio de Educaci�
 
 ## Publicar actualizaciones
 
-Vercel publica la web desde la rama `main` en el proyecto `diego-1769/folio-universidad`. La app Android consulta la publicación más reciente de este repositorio al abrirse. Cuando hay una versión superior permite descargarla desde Entreclase, comprueba SHA-256 y abre el instalador de Android. Android solicita autorización al usuario y comprueba la firma para actualizar conservando los datos.
+Vercel publica la web desde la rama `main` en el proyecto `diego-1769/folio-universidad`. Desde la versión 1.1.1, Entreclase busca actualizaciones al abrir la app Android, incluso antes de iniciar sesión. Si encuentra una versión nueva, descarga el APK, comprueba su SHA-256 y abre el instalador. Si Android pide permiso de instalación, toca **Permitir instalación** y vuelve a la app. Confirma **Actualizar** en Android para conservar tus datos. Puedes posponer la instalación con **Ahora no**.
 
 Para distribuir otra versión desde Windows:
 

@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { Brand, Field, ErrorBox, Mascot, useAction, sectors } from "./ui.jsx";
 import { data, supa, website } from "./api.js";
-import { download, native, latestVersion, installUpdate } from "./device.js";
+import { download, native } from "./device.js";
 
 import { dateKey, addDays, fold } from "./academic.js";
 
@@ -21,13 +21,6 @@ export function Access() {
     [notice, setNotice] = useState(""),
     a = useAction();
   const signup = mode === "signup";
-  const [release, setRelease] = useState(null);
-  useEffect(() => {
-    if (native)
-      latestVersion()
-        .then(setRelease)
-        .catch(() => {});
-  }, []);
   function switchMode(mode) {
     setMode(mode);
     setNotice("");
@@ -73,15 +66,6 @@ export function Access() {
       </div>
       <div className="access-main">
         <div className="access-inner">
-          {release?.available && (
-            <button
-              className="update"
-              disabled={a.busy}
-              onClick={() => a.run(() => installUpdate(release))}
-            >
-              <Download size={16} /> Actualizar a {release.tag}
-            </button>
-          )}
           <div className="tabs">
             <button
               className={!signup ? "selected" : ""}

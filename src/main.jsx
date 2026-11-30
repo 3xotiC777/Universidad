@@ -1,4 +1,5 @@
 import { ExactAlerts } from "./ExactAlerts.jsx";
+import { StartupUpdate, useAndroidUpdates } from "./StartupUpdate.jsx";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -38,8 +39,6 @@ import {
 import {
   allowNotifications,
   download,
-  installUpdate,
-  latestVersion,
   native,
   syncNotifications,
 } from "./device.js";
@@ -310,7 +309,7 @@ function TermForm({ state, close, finish }) {
     </Dialog>
   );
 }
-function Account({ state, user, reload, release, checkUpdate }) {
+function Account({ state, user, reload, checkUpdate }) {
   const [modal, setModal] = useState(""),
     [status, setStatus] = useState(""),
     a = useAction(),
@@ -392,23 +391,13 @@ function Account({ state, user, reload, release, checkUpdate }) {
               disabled={a.busy}
               onClick={() =>
                 a.run(async () => {
-                  if (release?.available) {
-                    await installUpdate(release);
-                  } else {
-                    const r = await checkUpdate();
-                    setStatus(
-                      r.available
-                        ? "Hay una actualización disponible."
-                        : "Tienes la última versión · " + r.current,
-                    );
-                  }
+                  const r = await checkUpdate();
+                  setStatus(r.available ? "" : "Tienes la última versión · " + r.current);
                 })
               }
             >
               <Download size={16} />
-              {release?.available
-                ? "Actualizar a " + release.tag
-                : "Buscar actualización"}
+              Buscar actualización
             </button>
             {status && (
               <p role="status" className="hint">
@@ -454,7 +443,7 @@ function Account({ state, user, reload, release, checkUpdate }) {
   );
 }
 
-function Student({ user }) {
+function Student({ user, checkUpdate }) {
   const [state, setState] = useState(null),
     [failure, setFailure] = useState(""),
     [page, setPage] = useState("home"),
@@ -462,7 +451,6 @@ function Student({ user }) {
     [initialTab, setInitialTab] = useState(""),
     [modal, setModal] = useState(""),
     [tick, setTick] = useState(0),
-    [release, setRelease] = useState(null),
     seq = useRef(0),
     notifyError = useRef("");
   const reload = useCallback(async () => {
@@ -482,20 +470,12 @@ function Student({ user }) {
     reload().catch(() => {});
     setTick((n) => n + 1);
   }, [reload]);
-  const checkUpdate = useCallback(async () => {
-    const r = await latestVersion();
-    setRelease(r);
-    return r;
-  }, []);
   useEffect(() => {
     refresh();
     return () => {
       seq.current++;
     };
   }, [refresh]);
-  useEffect(() => {
-    if (native) checkUpdate().catch(() => {});
-  }, [checkUpdate]);
   useEffect(() => {
     if (!state?.profile) return;
     syncNotifications(state).catch((e) => {
@@ -558,7 +538,7 @@ function Student({ user }) {
   useEffect(() => {
     if (!native) return;
     const listener = AndroidApp.addListener("backButton", () => {
-      const dlg = document.querySelector("dialog[open]");
+      const dlg = [...document.querySelectorAll("dialog[open]")].at(-1);
       if (dlg) {
         dlg.dispatchEvent(new Event("cancel", { cancelable: true }));
         return;
@@ -651,12 +631,6 @@ function Student({ user }) {
             </button>
           </div>
         )}
-        {release?.available && page !== "account" && (
-          <button className="update" onClick={() => go("account")}>
-            <Download size={17} /> Actualización {release.tag} disponible{" "}
-            <ChevronRight size={16} />
-          </button>
-        )}
         {active ? (
           <ModuleDetail
             key={active.id}
@@ -686,7 +660,6 @@ function Student({ user }) {
             state={state}
             user={user}
             reload={reload}
-            release={release}
             checkUpdate={checkUpdate}
           />
         ) : page === "pending" ? (
@@ -804,6 +777,7 @@ function Student({ user }) {
 }
 function Root() {
   const [session, setSession] = useState(undefined);
+  const { release, checkUpdate, dismiss, active } = useAndroidUpdates();
   useEffect(() => {
     const {
       data: { subscription },
@@ -813,14 +787,19 @@ function Root() {
     });
     return () => subscription.unsubscribe();
   }, []);
-  return session === undefined ? (
-    <main className="loading">
-      <Brand />
-    </main>
-  ) : session ? (
-    <Student key={session.user.id} user={session.user} />
-  ) : (
-    <Access />
+  return (
+    <>
+      {session === undefined ? (
+        <main className="loading"><Brand /></main>
+      ) : session ? (
+        <Student key={session.user.id} user={session.user} checkUpdate={checkUpdate} />
+      ) : (
+        <Access />
+      )}
+      {release && (
+        <StartupUpdate key={release.sha256} release={release} active={active} onClose={dismiss} />
+      )}
+    </>
   );
 }
 createRoot(document.getElementById("root")).render(<Root />);

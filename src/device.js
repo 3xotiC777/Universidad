@@ -7,14 +7,21 @@ export const native = Capacitor.getPlatform() === "android";
 export const download =
   "https://github.com/3xotiC777/Universidad/releases/latest/download/Entreclase.apk";
 export async function latestVersion() {
-  const response = await fetch(
-    "https://api.github.com/repos/3xotiC777/Universidad/releases/latest",
-    { cache: "no-store" },
-  );
-  if (!response.ok) throw Error("No se pudo comprobar la versión publicada.");
-  const release = await response.json(),
-    asset = release.assets.find((a) => a.name === "Entreclase.apk");
-  if (!asset?.digest?.startsWith("sha256:"))
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  let release;
+  try {
+    const response = await fetch(
+      "https://api.github.com/repos/3xotiC777/Universidad/releases/latest",
+      { cache: "no-store", signal: controller.signal },
+    );
+    if (!response.ok) throw Error("No se pudo comprobar la versión publicada.");
+    release = await response.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+  const asset = release.assets?.find((a) => a.name === "Entreclase.apk");
+  if (!/^v\d+\.\d+\.\d+$/.test(release.tag_name) || !/^sha256:[a-f0-9]{64}$/.test(asset?.digest))
     throw Error("No se pudo verificar la publicación.");
   const info = native ? await App.getInfo() : { version };
   const order = (v) => v.replace(/^v/, "").split(".").map(Number);
@@ -28,11 +35,7 @@ export async function latestVersion() {
     current: info.version,
   };
 }
-export const installUpdate = (release) =>
-  registerPlugin("FolioDevice").installUpdate({
-    tag: release.tag,
-    sha256: release.sha256,
-  });
+export const updateDevice = registerPlugin("FolioDevice");
 export async function allowNotifications() {
   if (!native)
     throw Error(
