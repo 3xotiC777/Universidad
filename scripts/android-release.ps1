@@ -39,12 +39,14 @@ try {
     $out = [IO.Directory]::CreateDirectory("$root/release").FullName
     & "$($buildTools.FullName)/zipalign.exe" -P 16 -f 4 "$root/android/app/build/outputs/apk/release/app-release-unsigned.apk" "$out/aligned.apk"
     if ($LASTEXITCODE) { throw 'Error alineando APK.' }
-    & "$($buildTools.FullName)/apksigner.bat" sign --ks $keystore --ks-key-alias folio --ks-pass env:FOLIO_SIGN_PASSWORD --out "$out/Folio.apk" "$out/aligned.apk"
+    & "$($buildTools.FullName)/apksigner.bat" sign --ks $keystore --ks-key-alias folio --ks-pass env:FOLIO_SIGN_PASSWORD --out "$out/Entreclase.apk" "$out/aligned.apk"
     if ($LASTEXITCODE) { throw 'Error firmando APK.' }
-    & "$($buildTools.FullName)/apksigner.bat" verify --verbose "$out/Folio.apk"
+    & "$($buildTools.FullName)/apksigner.bat" verify --verbose "$out/Entreclase.apk"
     if ($LASTEXITCODE) { throw 'Firma inválida.' }
+    # Las versiones hasta 1.0.3 solicitan este nombre al actualizar.
+    Copy-Item -LiteralPath "$out/Entreclase.apk" -Destination "$out/Folio.apk" -Force
     if ($Publish) {
-        gh release create "v$version" "$out/Folio.apk" --repo 3xotiC777/Universidad --verify-tag --title "Folio $version" --generate-notes
+        gh release create "v$version" "$out/Entreclase.apk" "$out/Folio.apk" --repo 3xotiC777/Universidad --verify-tag --title "Entreclase $version" --generate-notes
         if ($LASTEXITCODE) { throw 'Error creando la publicación.' }
     }
 } finally { Remove-Item Env:FOLIO_SIGN_PASSWORD -ErrorAction SilentlyContinue }

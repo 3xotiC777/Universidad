@@ -1,10 +1,11 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { App } from "@capacitor/app";
+import { version } from "../package.json";
 import { dateKey, addDays, dayNumber } from "./academic.js";
 export const native = Capacitor.getPlatform() === "android";
 export const download =
-  "https://github.com/3xotiC777/Universidad/releases/latest/download/Folio.apk";
+  "https://github.com/3xotiC777/Universidad/releases/latest/download/Entreclase.apk";
 export async function latestVersion() {
   const response = await fetch(
     "https://api.github.com/repos/3xotiC777/Universidad/releases/latest",
@@ -12,10 +13,10 @@ export async function latestVersion() {
   );
   if (!response.ok) throw Error("No se pudo comprobar la versión publicada.");
   const release = await response.json(),
-    asset = release.assets.find((a) => a.name === "Folio.apk");
+    asset = release.assets.find((a) => a.name === "Entreclase.apk");
   if (!asset?.digest?.startsWith("sha256:"))
     throw Error("No se pudo verificar la publicación.");
-  const info = native ? await App.getInfo() : { version: "1.0.3" };
+  const info = native ? await App.getInfo() : { version };
   const order = (v) => v.replace(/^v/, "").split(".").map(Number);
   const a = order(release.tag_name),
     b = order(info.version);
@@ -39,7 +40,7 @@ export async function allowNotifications() {
     );
   const result = await LocalNotifications.requestPermissions();
   if (result.display !== "granted")
-    throw Error("Activa los avisos de Folio en los ajustes de Android.");
+    throw Error("Activa los avisos de Entreclase en los ajustes de Android.");
 }
 export async function exactSettings() {
   if (native) await LocalNotifications.changeExactNotificationSetting();
@@ -100,7 +101,7 @@ export function syncNotifications(state) {
               key: t.id,
               at,
               title: t.title,
-              body: titles.get(t.module_id) || "Folio",
+              body: titles.get(t.module_id) || "Entreclase",
             });
         }
       }

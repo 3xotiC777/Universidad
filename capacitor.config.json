@@ -1,6 +1,6 @@
 {
   "appId": "co.folio.universidad",
-  "appName": "Folio",
+  "appName": "Entreclase",
   "webDir": "dist",
   "android": {
     "allowMixedContent": false

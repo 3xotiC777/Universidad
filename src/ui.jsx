@@ -67,8 +67,8 @@ export function careerTheme(sector, career) {
 export function Brand() {
   return (
     <span className="brand">
-      <img src="/folio.svg" width="34" height="34" alt="" />
-      Folio<span className="brand-dot">.</span>
+      <img className="brand-icon" src="/entreclase-icon.png" width="34" height="34" alt="" />
+      <img className="brand-name" src="/entreclase-wordmark.png" width="126" height="21" alt="Entreclase" />
     </span>
   );
 }
@@ -187,27 +187,6 @@ export function Section({ title, action, onClick, children }) {
     </section>
   );
 }
-export function Notebook() {
-  return (
-    <div className="notebook-art" aria-hidden="true">
-      <div className="book-shadow"></div>
-      <div className="book-cover">
-        <i className="book-tab t1"></i>
-        <i className="book-tab t2"></i>
-        <i className="book-tab t3"></i>
-        <div className="binding">
-          {Array.from({ length: 7 }, (_, i) => (
-            <i key={i} />
-          ))}
-        </div>
-        <div className="book-label">
-          <strong>Folio.</strong>
-          <i></i>
-          <i></i>
-        </div>
-        <span className="book-orbit">✳</span>
-      </div>
-      <div className="pencil"></div>
-    </div>
-  );
+export function Mascot() {
+  return <img className="mascot-art" src="/chiguiro.webp" width="636" height="593" alt="" />;
 }

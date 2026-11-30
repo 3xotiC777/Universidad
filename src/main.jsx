@@ -51,7 +51,7 @@ import {
   ErrorBox,
   Field,
   ModuleRow,
-  Notebook,
+  Mascot,
   Section,
   careerTheme,
   useAction,
@@ -173,7 +173,7 @@ function Dashboard({ state, open, go, add }) {
           <h2>{profile.active_term}</h2>
           <p>{profile.career}</p>
         </div>
-        <Notebook />
+        <Mascot />
       </div>
       <div className="stats">
         <button onClick={() => go("courses")}>
@@ -625,7 +625,7 @@ function Student({ user }) {
       <header className="appbar">
         <button
           className="plain"
-          aria-label="Inicio de Folio"
+          aria-label="Inicio de Entreclase"
           onClick={() => go("home")}
         >
           <Brand />

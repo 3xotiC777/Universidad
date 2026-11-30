@@ -115,17 +115,11 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.9rem;
-  font-weight: 800;
-  letter-spacing: -0.075em;
   line-height: 1;
 }
-.brand-dot {
-  margin-left: -8px;
-  color: #9e88f6;
-}
 .brand img {
-  border-radius: 11px;
+  display: block;
+  flex: none;
 }
 .plain {
   padding: 0;
@@ -348,6 +342,7 @@ form > .primary {
   margin-top: 24px;
 }
 .access {
+  --career: #153b68;
   background: #fff;
   min-height: 100dvh;
 }
@@ -355,8 +350,8 @@ form > .primary {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: #362791;
-  color: white;
+  background: #83d2fb;
+  color: #10284d;
   padding: 21px clamp(20px, 6vw, 64px) 30px;
   min-height: 238px;
   display: flex;
@@ -367,8 +362,12 @@ form > .primary {
   z-index: 2;
   align-self: flex-start;
 }
-.welcome .brand img {
-  background: #6554bb;
+.welcome .brand-icon {
+  display: none;
+}
+.welcome .brand-name {
+  width: 151px;
+  height: auto;
 }
 .welcome-grid,
 .term-cover:before {
@@ -406,148 +405,22 @@ form > .primary {
 }
 .welcome h1 em {
   font-style: normal;
-  color: var(--lime);
+  color: #175079;
 }
-.notebook-art {
-  width: 165px;
-  height: 156px;
+.welcome .tag {
+  border-color: #10284d40;
+  background: #ffffff38;
+}
+.mascot-art {
+  display: block;
   position: absolute;
-  right: 1%;
-  bottom: 0;
-  transform: rotate(-9deg);
+  height: auto;
   pointer-events: none;
 }
-.book-cover,
-.book-shadow {
-  position: absolute;
-  left: 24px;
-  top: 14px;
-  width: 105px;
-  height: 128px;
-  border-radius: 6px 12px 12px 7px;
-  transform: skewY(-6deg);
-}
-.book-shadow {
-  background: repeating-linear-gradient(
-    0deg,
-    #ebe9db 0px,
-    #ebe9db 2px,
-    #bfbda9 3px
-  );
-  transform: translate(6px, 6px) skewY(-6deg);
-  box-shadow: 6px 13px 15px #1b125f70;
-}
-.book-cover {
-  background: #d4f395;
-  background-image: radial-gradient(#95bd6555 0.8px, transparent 1px);
-  background-size: 5px 5px;
-  box-shadow:
-    inset -2px -2px #85a75d,
-    inset 7px 0 #bddc86;
-  z-index: 1;
-}
-.book-label {
-  position: absolute;
-  top: 21px;
-  left: 23px;
-  right: 12px;
-  padding: 6px 7px;
-  background: #fffdec;
-  color: #30265e;
-  border: 1px solid #565540;
-  border-radius: 3px;
-  transform: rotate(2deg);
-}
-.book-label strong {
-  display: block;
-  font:
-    800 19px Bricolage,
-    sans-serif;
-  letter-spacing: -1.4px;
-}
-.book-label i {
-  display: block;
-  border-top: 1px solid #92927b;
-  margin: 4px 0;
-}
-.book-orbit {
-  position: absolute;
-  right: 10px;
-  bottom: 7px;
-  color: #483bb1;
-  font: 48px/1 Arial;
-}
-.book-tab {
-  position: absolute;
-  right: -7px;
-  width: 8px;
-  height: 18px;
-  z-index: -1;
-  border-radius: 0 4px 4px 0;
-}
-.t1 {
-  top: 18px;
-  background: #fcb3a3;
-}
-.t2 {
-  top: 41px;
-  background: #9fc6f3;
-}
-.t3 {
-  top: 65px;
-  background: #fad883;
-}
-.binding {
-  position: absolute;
-  left: -9px;
-  top: 10px;
-  height: 108px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-}
-.binding i {
-  width: 19px;
-  height: 7px;
-  border: 2px solid #38384b;
-  border-left-color: #a5a5ac;
-  border-top-color: #c9c8cd;
-  border-radius: 8px;
-  box-shadow: 1px 1px #26233980;
-}
-.pencil {
-  position: absolute;
-  width: 8px;
-  height: 104px;
-  background: linear-gradient(
-    90deg,
-    #e2a240 28%,
-    #ffd889 30%,
-    #ffd889 66%,
-    #ca8935 70%
-  );
-  right: 10px;
-  bottom: -8px;
-  transform: rotate(29deg);
-  border-radius: 3px;
-  box-shadow: 3px 4px 5px #26214f50;
-}
-.pencil:before {
-  content: "";
-  position: absolute;
-  top: -12px;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-bottom: 13px solid #e5c8aa;
-}
-.pencil:after {
-  content: "";
-  position: absolute;
-  top: -12px;
-  left: 2px;
-  border-left: 2px solid transparent;
-  border-right: 2px solid transparent;
-  border-bottom: 5px solid #313041;
+.welcome .mascot-art {
+  width: clamp(80px, 27vw, 158px);
+  bottom: 20px;
+  right: clamp(12px, 4vw, 36px);
 }
 .access-main {
   padding: 24px max(22px, 6vw) 30px;
@@ -655,7 +528,6 @@ form > .primary {
   position: relative;
   isolation: isolate;
   background: var(--career);
-  filter: hue-rotate(var(--shift));
   border-radius: 20px;
   color: white;
   overflow: hidden;
@@ -677,10 +549,14 @@ form > .primary {
   font-size: 0.92rem;
   color: #fff;
 }
-.term-cover .notebook-art {
-  transform: rotate(8deg) scale(0.88);
-  transform-origin: 80% 80%;
-  right: 0;
+.term-cover:before {
+  background-color: var(--career);
+  filter: hue-rotate(var(--shift));
+}
+.term-cover .mascot-art {
+  width: min(29%, 110px);
+  right: 5%;
+  bottom: 12px;
 }
 .stats {
   display: grid;
@@ -1109,11 +985,11 @@ pre {
   .welcome h1 {
     font-size: clamp(3.8rem, 6vw, 6.6rem);
   }
-  .welcome .notebook-art {
-    transform: scale(1.8) rotate(-8deg);
-    right: 18%;
-    bottom: 12%;
-    transform-origin: bottom right;
+  .welcome .mascot-art {
+    position: static;
+    width: clamp(145px, 18vw, 290px);
+    align-self: center;
+    margin: clamp(24px, 5vh, 64px) 0 4px;
   }
   .access-main {
     display: grid;
@@ -1128,9 +1004,6 @@ pre {
   }
   .stats button {
     padding: 15px;
-  }
-  .term-cover .notebook-art {
-    right: 5%;
   }
   .appbar {
     border-radius: 0 0 16px 16px;
@@ -1148,21 +1021,10 @@ pre {
   .app {
     max-width: 800px;
   }
-  .notebook-art .book-orbit {
-    font-size: 48px;
-  }
 }
 @media (max-width: 359px) {
-  .welcome .notebook-art {
-    transform: scale(0.78) rotate(-9deg);
-    transform-origin: bottom right;
-  }
   .account-chip > span {
     display: none;
-  }
-  .term-cover .notebook-art {
-    transform: scale(0.72);
-    transform-origin: right bottom;
   }
   .term-cover {
     padding: 16px;
@@ -1181,14 +1043,8 @@ pre {
   }
 }
 @media (max-width: 749px) {
-  .welcome .notebook-art {
-    transform: rotate(-8deg) scale(0.75);
-    transform-origin: bottom right;
-    right: 1.5%;
-    bottom: 12px;
-  }
   .welcome h1 {
-    font-size: clamp(2.35rem, 9.1vw, 4rem);
+    font-size: clamp(2rem, 9.1vw, 4rem);
   }
 }
 .suggestions {

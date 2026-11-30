@@ -57,14 +57,14 @@ public class FolioDevice extends Plugin {
         }
         if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
             getActivity().startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:"+getContext().getPackageName())));
-            call.reject("Autoriza a Folio para instalar y vuelve a pulsar Actualizar."); return;
+            call.reject("Autoriza a Entreclase para instalar y vuelve a pulsar Actualizar."); return;
         }
         worker.execute(() -> {
             try {
                 File directory = new File(getContext().getCacheDir(), "updates");
                 directory.mkdirs();
-                File apk = new File(directory, "Folio.apk");
-                URL url = new URL("https://github.com/3xotiC777/Universidad/releases/download/"+tag+"/Folio.apk");
+                File apk = new File(directory, "Entreclase.apk");
+                URL url = new URL("https://github.com/3xotiC777/Universidad/releases/download/"+tag+"/Entreclase.apk");
                 URLConnection connection = url.openConnection();
                 connection.setConnectTimeout(15000); connection.setReadTimeout(60000);
                 MessageDigest hash = MessageDigest.getInstance("SHA-256");

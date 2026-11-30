@@ -9,7 +9,7 @@ import {
   GraduationCap,
   Mail,
 } from "lucide-react";
-import { Brand, Field, ErrorBox, Notebook, useAction, sectors } from "./ui.jsx";
+import { Brand, Field, ErrorBox, Mascot, useAction, sectors } from "./ui.jsx";
 import { data, supa, website } from "./api.js";
 import { download, native, latestVersion, installUpdate } from "./device.js";
 
@@ -49,7 +49,7 @@ export function Access() {
         );
         if (!result.session)
           setNotice(
-            "Revisa tu correo, confirma tu cuenta y vuelve a Folio para entrar.",
+            "Revisa tu correo, confirma tu cuenta y vuelve a Entreclase para entrar.",
           );
       } else await data(supa.auth.signInWithPassword({ email, password }));
     });
@@ -69,7 +69,7 @@ export function Access() {
             <em>en orden.</em>
           </h1>
         </div>
-        <Notebook />
+        <Mascot />
       </div>
       <div className="access-main">
         <div className="access-inner">
@@ -145,7 +145,7 @@ export function Access() {
                 ? "Un momento…"
                 : signup
                   ? "Crear cuenta"
-                  : "Entrar a Folio"}
+                  : "Entrar a Entreclase"}
               <ArrowRight size={18} />
             </button>
           </form>
